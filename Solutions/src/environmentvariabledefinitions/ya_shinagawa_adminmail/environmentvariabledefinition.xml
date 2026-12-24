@@ -1,7 +1,7 @@
 <environmentvariabledefinition schemaname="ya_shinagawa_adminmail">
-  <defaultvalue></defaultvalue>
-  <description default="フローが失敗したときに通知する宛先。空なら通知しない">
-    <label description="フローが失敗したときに通知する宛先。空なら通知しない" languagecode="1041" />
+  <defaultvalue>なし</defaultvalue>
+  <description default="フローが失敗したときに通知する宛先。「なし」にすると通知しない">
+    <label description="フローが失敗したときに通知する宛先。「なし」にすると通知しない" languagecode="1041" />
   </description>
   <displayname default="Shinagawa 管理者のメール">
     <label description="Shinagawa 管理者のメール" languagecode="1041" />

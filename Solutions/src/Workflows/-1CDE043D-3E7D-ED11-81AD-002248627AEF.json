@@ -33,11 +33,11 @@
           "type": "SecureObject"
         },
         "Shinagawa 管理者のメール (ya_shinagawa_adminmail)": {
-          "defaultValue": "",
+          "defaultValue": "なし",
           "type": "String",
           "metadata": {
             "schemaName": "ya_shinagawa_adminmail",
-            "description": "フローが失敗したときに通知する宛先。空なら通知しない"
+            "description": "フローが失敗したときに通知する宛先。「なし」にすると通知しない"
           }
         }
       },
