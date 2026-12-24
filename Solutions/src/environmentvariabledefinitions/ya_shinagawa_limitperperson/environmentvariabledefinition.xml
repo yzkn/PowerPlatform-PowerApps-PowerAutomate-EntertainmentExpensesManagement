@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="ya_shinagawa_limitperperson">
+  <defaultvalue>10000</defaultvalue>
+  <description default="1 人当たりの金額がこの額を超えると、「基準を超える」が「はい」になる (円)">
+    <label description="1 人当たりの金額がこの額を超えると、「基準を超える」が「はい」になる (円)" languagecode="1041" />
+  </description>
+  <displayname default="Shinagawa 1 人当たりの基準の額">
+    <label description="Shinagawa 1 人当たりの基準の額" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.1.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000001</type>
+</environmentvariabledefinition>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{706caaae-13cc-46df-b538-44396a2c14df}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="ya_subject" select="1" icon="1" preview="1">
+        <row name="result" id="ya_entertainmentexpensesid">
+          <cell name="ya_subject" width="187" />
+          <cell name="ya_approvalresult" width="120" />
+          <cell name="ya_costperperson" width="110" />
+          <cell name="createdby" width="100" />
+          <cell name="ya_applicationdate" width="100" />
+          <cell name="ya_targetdate" width="100" />
+          <cell name="ya_approver1" width="100" />
+          <cell name="ya_approvedon1" width="100" />
+          <cell name="ya_approver2" width="100" />
+          <cell name="ya_approvedon2" width="100" />
+          <cell name="ya_approver3" width="100" />
+          <cell name="ya_approvedon3" width="100" />
+          <cell name="ya_amount" width="100" />
+          <cell name="ya_received" width="100" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="ya_entertainmentexpenses">
+          <attribute name="ya_entertainmentexpensesid" />
+          <attribute name="ya_subject" />
+          <order attribute="ya_subject" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="ya_approvalresult" />
+          <attribute name="ya_costperperson" />
+          <attribute name="createdby" />
+          <attribute name="ya_applicationdate" />
+          <attribute name="ya_targetdate" />
+          <attribute name="ya_approver1" />
+          <attribute name="ya_approvedon1" />
+          <attribute name="ya_approver2" />
+          <attribute name="ya_approvedon2" />
+          <attribute name="ya_approver3" />
+          <attribute name="ya_approvedon3" />
+          <attribute name="ya_received" />
+          <attribute name="ya_amount" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="アクティブな交際費" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>
