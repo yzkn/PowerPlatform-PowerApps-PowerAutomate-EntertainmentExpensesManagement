@@ -1,0 +1,160 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedcommondataserviceforapps_2f56e"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_shinagawa_office365"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Shinagawa 1 人当たりの基準の額 (ya_shinagawa_limitperperson)": {
+          "defaultValue": 10000,
+          "type": "Int",
+          "metadata": {
+            "schemaName": "ya_shinagawa_limitperperson",
+            "description": "1 人当たりの金額がこの額を超えると、「基準を超える」が「はい」になる (円)"
+          }
+        },
+        "Shinagawa 管理者のメール (ya_shinagawa_adminmail)": {
+          "defaultValue": "なし",
+          "type": "String",
+          "metadata": {
+            "schemaName": "ya_shinagawa_adminmail",
+            "description": "フローが失敗したときに通知する宛先。「なし」にすると通知しない"
+          }
+        }
+      },
+      "triggers": {
+        "費用か参加者数が変わったとき": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/entityname": "ya_entertainmentexpenses",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "ya_cost,ya_numberofallguests"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "交際費の確認の処理": {
+          "runAfter": {},
+          "type": "Scope",
+          "actions": {
+            "基準を超えるかを記録する": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ya_entertainmentexpenseses",
+                  "recordId": "@triggerOutputs()?['body/ya_entertainmentexpensesid']",
+                  "item/ya_overlimit": "@greater(coalesce(triggerOutputs()?['body/ya_cost'], 0), mul(parameters('Shinagawa 1 人当たりの基準の額 (ya_shinagawa_limitperperson)'), coalesce(triggerOutputs()?['body/ya_numberofallguests'], 0)))"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          }
+        },
+        "失敗したときの処理": {
+          "runAfter": {
+            "交際費の確認の処理": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "管理者のメールがあるとき": {
+              "runAfter": {},
+              "type": "If",
+              "expression": {
+                "contains": [
+                  "@parameters('Shinagawa 管理者のメール (ya_shinagawa_adminmail)')",
+                  "@@"
+                ]
+              },
+              "actions": {
+                "管理者に通知する": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('Shinagawa 管理者のメール (ya_shinagawa_adminmail)')",
+                      "emailMessage/Subject": "[Shinagawa] 1 人当たりの金額を確認できませんでした",
+                      "emailMessage/Body": "<p>フロー「交際費の確認」の実行に失敗しました。</p><p><a href=\"https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}\">実行の詳細</a></p>"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "失敗で終了する": {
+              "runAfter": {
+                "管理者のメールがあるとき": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut",
+                  "Skipped"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "message": "1 人当たりの金額を確認できませんでした"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
